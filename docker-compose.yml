@@ -1,0 +1,11 @@
+services:
+  seo:
+    build: .
+    container_name: doctor-site-seo-1
+    mem_limit: 384m
+    env_file: .env
+    networks: [doctor-site_default]
+    restart: unless-stopped
+networks:
+  doctor-site_default:
+    external: true

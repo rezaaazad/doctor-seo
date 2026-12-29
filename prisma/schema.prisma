@@ -1,0 +1,30 @@
+generator client {
+ provider = "prisma-client-js"
+}
+datasource db {
+ provider = "postgresql"
+ url = env("DATABASE_URL")
+}
+model Report {
+ id String @id @default(uuid())
+ owner String?
+ url String
+ created DateTime @default(now())
+ data Json
+ interpretation String?
+ @@index([owner,created])
+}
+model UsedSsoToken {
+ jti String @id
+ expires DateTime
+}
+model Session {
+ hash String @id
+ owner String
+ name String
+ expires DateTime
+}
+model Quota {
+ key String @id
+ count Int
+}
