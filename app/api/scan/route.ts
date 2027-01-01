@@ -1,20 +1,21 @@
-import { session, quota, reserve, db } from "../../../lib/auth";
+import { session, quota, reserve } from "../../../lib/auth";
 import { normalize, resolveTarget } from "../../../lib/web";
-import { audit } from "../../../lib/seo";
-import { speed, explain } from "../../../lib/services";
+import { acquire, analyze } from "../../../lib/scan";
+
 import { isIP } from "node:net";
-let active = 0;
+
 export async function POST(req: Request) {
-  if (active >= 2)
+  const release = acquire();
+  if (!release)
     return Response.json(
       { error: "دو بررسی در حال اجراست. کمی بعد دوباره تلاش کنید." },
       { status: 503 },
     );
-  active++;
+
   try {
     return await scan(req);
   } finally {
-    active--;
+    release();
   }
 }
 async function scan(req: Request) {
@@ -44,25 +45,6 @@ async function scan(req: Request) {
   } catch {
     return fail("فقط نشانی عمومی و قابل دسترس پذیرفته می‌شود.", 400);
   }
-  const [mobile, desktop, checks] = await Promise.all([
-    speed(url, "mobile").catch(() => null),
-    speed(url, "desktop").catch(() => null),
-    audit(url).catch((e) => [
-      {
-        title: "دریافت صفحه و اعتبار SSL",
-        state: 2,
-        detail: /CERT|TLS|SSL/.test(e.code || "")
-          ? "گواهی یا اتصال امن معتبر نیست."
-          : "دریافت صفحه در محدوده زمان، حجم یا سیاست امنیتی ممکن نشد.",
-        fix: "گواهی، مسیر انتقال و دسترسی خزنده را بررسی کنید.",
-      },
-    ]),
-  ]);
-  const data = { mobile, desktop, checks };
-  const interpretation = await explain(data).catch(() => null);
-  const { id } = await db.report.create({
-    data: { owner, url, data, interpretation },
-    select: { id: true },
-  });
+  const { report_id: id } = await analyze(url, owner);
   return Response.json({ id });
 }
