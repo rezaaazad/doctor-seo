@@ -1,0 +1,78 @@
+generator client {
+ provider = "prisma-client-js"
+}
+datasource db {
+ provider = "postgresql"
+ url = env("DATABASE_URL")
+}
+model Report {
+ id String @id @default(uuid())
+ owner String?
+ url String
+ created DateTime @default(now())
+ data Json
+ interpretation String?
+ @@index([owner,created])
+}
+model UsedSsoToken {
+ jti String @id
+ expires DateTime
+}
+model Session {
+ hash String @id
+ owner String
+ name String
+ expires DateTime
+}
+model Quota {
+ key String @id
+ count Int
+}
+
+model PluginEntitlement {
+ owner String
+ host String
+ tier String
+ expires DateTime
+ revoked Boolean @default(false)
+ aiLimit Int @default(200)
+ fixLimit Int @default(500)
+ @@id([owner,host])
+}
+model PluginChallenge {
+ hash String @id
+ owner String
+ host String
+ expires DateTime
+ @@index([expires])
+}
+model PluginConnection {
+ id String @id
+ owner String
+ host String @unique
+ licenseExpires DateTime?
+ created DateTime @default(now())
+}
+model PluginNonce {
+ connectionId String
+ nonce String
+ expires DateTime
+ @@id([connectionId,nonce])
+ @@index([expires])
+}
+model FixResult {
+ connectionId String
+ batchId String
+ reportId String
+ results Json
+ created DateTime @default(now())
+ @@id([connectionId,batchId])
+}
+model RescanJob {
+ id String @id
+ connectionId String
+ baseline String
+ status String
+ result Json?
+ created DateTime @default(now())
+}

@@ -1,0 +1,65 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+body {
+  font-family: "Vazirmatn Variable", sans-serif;
+  color: #142d40;
+  background:
+    radial-gradient(ellipse at top, #ddf7f3, transparent 36rem), #f5f8fb;
+  min-height: 100vh;
+  overflow-wrap: anywhere;
+  line-height: 1.9;
+}
+main,
+nav {
+  width: min(94%, 1060px);
+  margin: auto;
+}
+main {
+  padding: 2rem 0 6rem;
+}
+@layer components {
+  section,
+  .card {
+    @apply bg-white border border-slate-200 shadow-sm rounded-3xl p-5 md:p-8 mb-5;
+  }
+  button,
+  .btn {
+    @apply rounded-xl px-5 py-3 bg-teal-700 hover:bg-teal-800 text-white font-bold disabled:opacity-60;
+  }
+  h2 {
+    @apply font-extrabold text-xl mb-4;
+  }
+  summary {
+    @apply cursor-pointer font-medium;
+  }
+  details {
+    @apply border-t py-4;
+  }
+  details p,
+  small {
+    @apply text-slate-600 whitespace-pre-line;
+  }
+}
+.s0 {
+  color: #087655;
+}
+.s1 {
+  color: #b45309;
+}
+.s2 {
+  color: #c12e43;
+}
+.s3 {
+  color: #64748b;
+}
+@media (prefers-reduced-motion: no-preference) {
+  circle.meter {
+    animation: fill 1s ease-out;
+  }
+}
+@keyframes fill {
+  from {
+    stroke-dasharray: 0 100;
+  }
+}
