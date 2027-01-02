@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
-import { db } from "../../../lib/auth";
+import PluginCode from "../../plugin-code";
+import { db, session } from "../../../lib/auth";
 import type { ReportData } from "../../../lib/services";
 import Performance from "../../speed";
 import { Share } from "../../form";
@@ -11,6 +12,7 @@ export default async function Report({
 }) {
   const row = await db.report.findUnique({ where: { id: (await params).id } });
   if (!row) notFound();
+  const mine = !!row.owner && row.owner === (await session())?.owner;
   const { mobile, desktop, checks } = row.data as unknown as ReportData;
   return (
     <>
@@ -24,6 +26,7 @@ export default async function Report({
         </div>
         <Share />
       </div>
+      {mine && <PluginCode id={row.id} />}
       <Performance mobile={mobile} desktop={desktop} />
       <section>
         <h2>سئوی داخلی</h2>
